@@ -1,0 +1,2 @@
+# 윈도우 배치 파일은 줄바꿈이 CRLF여야 실행된다
+*.bat text eol=crlf
