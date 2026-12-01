@@ -109,7 +109,7 @@ API 명세 ③ "추천 연결 순서"와 같다. 하나 끝날 때마다 프론�
 - [x] 수령 신청과 마이페이지: 신청, 취소, `/api/me/summary`, `/api/me/found-items`, `/api/me/claims` (신청 시 습득자에게 CLAIM_RECEIVED 알림 저장)
 - [x] 관리자 A2~A3: 습득물 목록·상세, 신청 묶음, 주인 확정(트랜잭션), 거절
 - [x] 전달 진행: 조회, ready(장소 계산), reset, receive, `/api/me/handovers`, 관리자 A4 (장소 추천은 직선거리. 건물 좌표는 임시값)
-- [x] 보행 그래프: CSV 읽기·검증, 경사 반영 간선 시간, 고도 추정, Dijkstra로 WALK\_TIME 계산, 관리자 path-graph API 3개 (실제 캠퍼스 데이터는 수집 중)
+- [x] 보행 그래프: CSV 읽기·검증, 경사 반영 간선 시간, 고도 추정, Dijkstra로 WALK\_TIME 계산, 관리자 path-graph API 3개. 실제 캠퍼스 노드 30개·간선 35개 1차 초안 반영
 - [x] 알림 4개 (목록 최근 30건, 읽지 않은 수, 읽음, 모두 읽음)
 - [ ] 인덱스 적용 전후 EXPLAIN 비교 (발표 자료)
 
