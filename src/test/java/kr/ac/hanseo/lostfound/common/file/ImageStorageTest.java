@@ -23,7 +23,7 @@ class ImageStorageTest {
 
     @Test
     void png를_UUID_이름으로_저장하고_삭제한다() {
-        ImageStorage storage = new ImageStorage(new AppProperties(dir.toString(), true, "./data", false));
+        ImageStorage storage = new ImageStorage(new AppProperties(dir.toString(), true, "./data", false, false));
 
         String url = storage.store(new MockMultipartFile("image", "airpods.png", "image/png", PNG));
 
@@ -37,7 +37,7 @@ class ImageStorageTest {
 
     @Test
     void 확장자만_png인_다른_파일은_IMAGE_INVALID() {
-        ImageStorage storage = new ImageStorage(new AppProperties(dir.toString(), true, "./data", false));
+        ImageStorage storage = new ImageStorage(new AppProperties(dir.toString(), true, "./data", false, false));
 
         assertThatThrownBy(() -> storage.store(
                 new MockMultipartFile("image", "fake.png", "image/png", "not an image".getBytes())))
@@ -47,7 +47,7 @@ class ImageStorageTest {
 
     @Test
     void 빈_파일은_IMAGE_REQUIRED() {
-        ImageStorage storage = new ImageStorage(new AppProperties(dir.toString(), true, "./data", false));
+        ImageStorage storage = new ImageStorage(new AppProperties(dir.toString(), true, "./data", false, false));
 
         assertThatThrownBy(() -> storage.store(new MockMultipartFile("image", "a.png", "image/png", new byte[0])))
                 .isInstanceOf(BusinessException.class)

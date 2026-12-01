@@ -18,3 +18,4 @@ app:
   demo-mode: true
   data-dir: src/test/resources/test-data   # 실제 data/와 분리: 건물만 있고 보행 그래프는 없음(직선거리)
   seed-enabled: true
+  demo-data-enabled: false

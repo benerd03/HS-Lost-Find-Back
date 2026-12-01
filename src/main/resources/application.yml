@@ -40,6 +40,7 @@ app:
   demo-mode: true                  # 시연 모드: 이동 가능 요청에 GPS 대신 buildingId 허용
   data-dir: ./data                 # 건물·보행 그래프 CSV 폴더
   seed-enabled: true               # 빈 DB에 카테고리·관리자·테스트 학생·건물 넣기
+  demo-data-enabled: true          # 습득물이 하나도 없으면 data/demo의 시연용 샘플 데이터 넣기
 
 logging:
   level:

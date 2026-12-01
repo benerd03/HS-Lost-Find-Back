@@ -41,16 +41,42 @@ public class ImageStorage {
         if (file.getSize() > MAX_BYTES) {
             throw new BusinessException(ErrorCode.IMAGE_INVALID);
         }
-        ImageType type = detect(file);
-        String fileName = UUID.randomUUID() + "." + type.extension;
-        try {
-            Files.createDirectories(root);
-            try (InputStream in = file.getInputStream()) {
-                Files.copy(in, root.resolve(fileName));
+        try (InputStream in = file.getInputStream()) {
+            byte[] head = in.readNBytes(8);
+            ImageType type = detect(file.getOriginalFilename(), file.getContentType(), head);
+            try (InputStream all = file.getInputStream()) {
+                return write(all, type);
             }
         } catch (IOException e) {
-            throw new IllegalStateException("이미지 저장 실패", e);
+            throw new BusinessException(ErrorCode.IMAGE_INVALID);
         }
+    }
+
+    /** 서버 안의 파일(시연용 샘플 사진 등)을 같은 규칙으로 검사해 저장한다 */
+    public String storeFile(Path source) {
+        try {
+            if (Files.size(source) > MAX_BYTES) {
+                throw new BusinessException(ErrorCode.IMAGE_INVALID);
+            }
+            String name = source.getFileName().toString();
+            String contentType = name.toLowerCase(Locale.ROOT).endsWith(".png") ? "image/png" : "image/jpeg";
+            byte[] head;
+            try (InputStream in = Files.newInputStream(source)) {
+                head = in.readNBytes(8);
+            }
+            ImageType type = detect(name, contentType, head);
+            try (InputStream in = Files.newInputStream(source)) {
+                return write(in, type);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("이미지 파일을 읽을 수 없습니다: " + source, e);
+        }
+    }
+
+    private String write(InputStream in, ImageType type) throws IOException {
+        String fileName = UUID.randomUUID() + "." + type.extension;
+        Files.createDirectories(root);
+        Files.copy(in, root.resolve(fileName));
         return URL_PREFIX + fileName;
     }
 
@@ -70,23 +96,18 @@ public class ImageStorage {
         }
     }
 
-    private static ImageType detect(MultipartFile file) {
-        String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
-        byte[] head = new byte[8];
-        int read;
-        try (InputStream in = file.getInputStream()) {
-            read = in.readNBytes(head, 0, head.length);
-        } catch (IOException e) {
-            throw new BusinessException(ErrorCode.IMAGE_INVALID);
-        }
+    /** 확장자, Content-Type, 파일 앞부분 바이트(매직 넘버)가 모두 jpg 또는 모두 png여야 한다 */
+    private static ImageType detect(String originalName, String contentType, byte[] head) {
+        String name = originalName == null ? "" : originalName.toLowerCase(Locale.ROOT);
+        String type = contentType == null ? "" : contentType.toLowerCase(Locale.ROOT);
+        int read = head.length;
         boolean jpegBytes = read >= 3 && (head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8 && (head[2] & 0xFF) == 0xFF;
         boolean pngBytes = read >= 8 && (head[0] & 0xFF) == 0x89 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G';
 
-        if (jpegBytes && (name.endsWith(".jpg") || name.endsWith(".jpeg")) && contentType.equals("image/jpeg")) {
+        if (jpegBytes && (name.endsWith(".jpg") || name.endsWith(".jpeg")) && type.equals("image/jpeg")) {
             return ImageType.JPG;
         }
-        if (pngBytes && name.endsWith(".png") && contentType.equals("image/png")) {
+        if (pngBytes && name.endsWith(".png") && type.equals("image/png")) {
             return ImageType.PNG;
         }
         throw new BusinessException(ErrorCode.IMAGE_INVALID);

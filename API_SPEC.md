@@ -1,4 +1,4 @@
-# 분실·습득물 시스템 API 명세서 v1.8
+# 분실·습득물 시스템 API 명세서 v1.9
 
 Nov 22, 2026 · @하은
 
@@ -8,6 +8,7 @@ Nov 22, 2026 · @하은
 
 | 버전 | 날짜 | 내용 |
 | --- | --- | --- |
+| v1.9 | 2026-12-02 | 시연용 `POST /api/admin/demo/reset` 추가 (시연 모드에서만, 운영용) |
 | v1.8 | 2026-11-25 | 보행 그래프 구현: 그래프 데이터가 있으면 `method: WALK_GRAPH`와 도보 시간, 없으면 `STRAIGHT_LINE`. `unreachableNodes`는 출입구가 있는 건물 중 하나라도 닿지 못하는 노드. CSV 오류 메시지는 `파일명 N행: 이유` |
 | v1.7 | 2026-11-25 | 알림 구현하며 빈칸 채움: 읽지 않은 수 `{ unreadCount }`, 읽음 처리 응답은 목록 항목 1개, 모두 읽음 `{ updatedCount }`, 이동할 곳이 없으면 `link: null`, 알림은 학생 전용 |
 | v1.6 | 2026-11-25 | 전달 구현하며 빈칸 채움: 보행 그래프 전까지는 직선거리(`method: STRAIGHT_LINE`, 도보 시간 null), 받았어요 판정 순서(습득자 `FORBIDDEN` 먼저), A4에 이동 가능 시각 표시(보고서 ④-4 A로 확정), `GET /api/handovers/{id}`도 학생 전용 |
@@ -523,6 +524,7 @@ Nov 22, 2026 · @하은
 | GET | /api/admin/path-graph | 보행 그래프 상태: 노드·간선·건물 수, 계산 시각, 닿을 수 없는 노드·건물 목록 | 운영용 |
 | POST | /api/admin/path-graph/rebuild | `data/` 폴더의 CSV 3개를 다시 읽어 그래프를 교체하고 WALK\_TIME을 다시 계산 | 운영용 |
 | GET | /api/admin/path-graph/route?fromNode=&toBuilding= | 노드→건물의 계산된 시간과 지나는 노드 목록. 실측 보정용 | 운영용 |
+| POST | /api/admin/demo/reset | 습득물·분실 신고·신청·전달·알림을 지우고 `data/demo` 샘플로 되돌림. 응답 `{ students, foundItems, claims }`. 시연 모드가 아니면 403 | 시연 리허설 |
 
 **보행 그래프 관리 (운영용, 화면 없음)**
 
