@@ -4,6 +4,27 @@ IntelliJ에서 ▶가 안 눌리거나 Gradle 동기화가 실패할 때, 터미
 
 각 단계의 "정상"과 결과가 다르면 거기서 멈추고 그 화면을 공유한다.
 
+## 작업을 다시 시작할 때 (매번)
+
+처음 한 번 해 둔 설정은 그대로 남는다: JDK 설치, IntelliJ의 SDK·Gradle JVM 설정, `application-local.yml`, MySQL의 데이터, 내려받은 라이브러리. 다시 시작할 때는 아래만 하면 된다.
+
+1. **MySQL 확인:** 윈도우를 켜면 MySQL80 서비스가 자동으로 켜진다. 직접 껐다면 Win+R → `services.msc` → MySQL80 → 시작.
+2. **최신 코드 받기:** IntelliJ에서 Git → 풀 (또는 `git pull`). ZIP으로 받았다면 새 ZIP을 받고, 예전 폴더의 `src/main/resources/application-local.yml`을 새 폴더로 복사한다.
+3. **서버 켜기:** IntelliJ에서 `LostFoundApplication` ▶ (또는 cmd에서 `chcp 65001` 후 `gradlew.bat bootRun`).
+4. **확인:** 로그에 `Started LostFoundApplication`이 나오고, 브라우저에서 `http://localhost:8080/api/categories`가 열리면 끝.
+5. **프론트와 같이 볼 때:** 프론트 폴더에서 `npm run dev`. 프론트는 `/api`, `/uploads`를 8080으로 넘긴다.
+
+받은 코드에서 `db/schema.sql`이 바뀌었다면 서버가 `Schema-validation` 오류로 뜨지 않는다. 그때는 Workbench에서 `db/schema.sql`을 다시 실행한다(넣어 둔 데이터는 지워지고, 서버를 켜면 기본 데이터는 다시 들어간다).
+
+cmd에서 `set JAVA_HOME=...`로 정한 값은 그 창을 닫으면 사라진다. 매번 입력하기 싫으면 IntelliJ로 실행하거나, 윈도우 "시스템 환경 변수 편집"에서 `JAVA_HOME`을 `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`으로 한 번 등록한다.
+
+## 작업을 끝낼 때
+
+1. **서버 끄기:** IntelliJ는 실행 창의 빨간 ■, cmd는 Ctrl+C → `Y` (또는 창 닫기). `80% EXECUTING [몇 시간]`은 켜져 있던 시간일 뿐 오류가 아니다.
+2. **(선택) Gradle 데몬 끄기:** `gradlew.bat --stop`. 안 해도 3시간 뒤 알아서 꺼진다.
+3. **(선택) MySQL 끄기:** 가벼워서 켜 둬도 된다. 끄면 다음에 서버 켜기 전에 다시 시작해야 한다.
+4. 코드를 고쳤다면 커밋하고 푸시한다.
+
 ## 1. JDK
 
 JDK가 설치된 폴더를 찾는다. IntelliJ로 받은 JDK는 첫 번째, 설치 파일로 깐 Temurin은 두 번째 위치에 있다.
