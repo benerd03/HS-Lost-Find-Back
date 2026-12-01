@@ -48,6 +48,12 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << '-parameters'
 }
 
+// JVM 시간대를 처음부터 한국 시간으로 (테스트용 H2는 시작할 때의 시간대를 기억하므로, 코드에서 바꾸면 늦다)
 tasks.named('test') {
     useJUnitPlatform()
+    systemProperty 'user.timezone', 'Asia/Seoul'
+}
+
+tasks.named('bootRun') {
+    systemProperty 'user.timezone', 'Asia/Seoul'
 }

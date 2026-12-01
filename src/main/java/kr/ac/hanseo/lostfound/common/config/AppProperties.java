@@ -8,5 +8,6 @@ public record AppProperties(
         String uploadDir,
         boolean demoMode,
         String dataDir,
-        boolean seedEnabled) {
+        boolean seedEnabled,
+        boolean demoDataEnabled) {
 }
