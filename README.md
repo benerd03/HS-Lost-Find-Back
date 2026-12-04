@@ -74,6 +74,19 @@ DB가 비어 있을 때만 넣는다. 습득물이 하나도 없으면 시연용
 
 MySQL 없이 H2 메모리 DB로 돈다. 현재 143개: 회원가입·로그인·로그아웃, 세션 만료 구분, 관리자 API 403, 카테고리·건물 조회, 날짜 형식, 이미지 검증, 습득물(28개), 분실 신고·매칭(19개), 수령 신청·마이페이지(14개), 관리자 확정·거절·조회(10개, 동시 확정 포함), 전달 진행·A4(16개, 30분 만료 포함), 장소 추천 규칙(7개), 알림(6개), 보행 그래프(17개, 언덕 지형 예제 포함), 시연 시나리오(3개, 실제 data/로 성공 조건 8개 전체).
 
+### 실제 MySQL 동시성 테스트 (`MySqlClaimRaceTest`, 17개)
+
+H2는 READ COMMITTED라 MySQL(REPEATABLE READ)에서만 생기는 동시성 문제를 못 잡는다. 확정·거절·취소·신청이 겹치는 경우는 실제 MySQL로 따로 확인한다. 환경변수가 없으면 건너뛴다.
+
+1. 빈 DB에 `db/schema.sql`을 실행한다 (이 테스트가 학생·습득물을 만든다. 쓰던 DB에 돌리지 않는다)
+2. 환경변수를 주고 실행한다
+
+```bash
+MYSQL_TEST_URL='jdbc:mysql://localhost:3306/lostfound?connectionTimeZone=%2B09:00&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false' MYSQL_TEST_USER=root MYSQL_TEST_PASSWORD=비밀번호 ./gradlew test --tests '*MySqlClaimRaceTest'
+```
+
+`MYSQL_TEST_ROUNDS`(기본 30)는 동시 요청 반복 횟수. 결과 요약은 `build/test-results/test/`의 XML 표준 출력(`===== I10 MySQL 경합 결과 =====`)에 역할(A, B, 습득자)과 상태만 남는다.
+
 ## 폴더 구조
 
 ```
@@ -125,7 +138,9 @@ AI로 코드를 만들 때도 이 규칙을 같이 알려 준다.
    - 남의 글인지 같은 "본인" 확인은 서비스에서 직접 한다 (`FORBIDDEN`).
 3. **현재 시각은 `TimeProvider.now()`**. `LocalDateTime.now()`를 직접 쓰지 않는다 (테스트에서 30분 뒤를 만들기 위함).
 4. **날짜는 `LocalDateTime`(한국 시간)**. 응답에 `+09:00`이 자동으로 붙고, 요청은 `+09:00`·`Z`·표기 없음 모두 받는다.
-5. **상태를 보고 바꾸는 작업은 먼저 잠근다.** 습득물은 `FoundItemRepository.findByIdForUpdate`, 전달은 `HandoverRepository.findByIdForUpdate`. 잠근 뒤 다시 읽은 상태로 판단한다 (명세 "동시성").
+5. **상태를 보고 바꾸는 작업은 먼저 잠근다.** 습득물은 `FoundItemRepository.findByIdForUpdate`, 전달은 `HandoverRepository.findByIdForUpdate`. 수령 신청은 습득물을 잠근 뒤 `ClaimRequestRepository.lockAllOfFoundItem`으로 그 습득물의 신청 전부를 잠그며 읽고, 그 목록으로만 판단한다 (명세 "동시성").
+   - MySQL 기본 격리 수준(REPEATABLE READ)에서 일반 조회는 트랜잭션 첫 조회 때의 스냅숏을 본다. 잠금을 기다리는 사이 다른 요청이 커밋한 변경이 일반 조회로는 안 보이므로, 잠근 뒤 판단에 쓰는 값은 잠금 읽기로 가져온다.
+   - 잠금 순서는 항상 습득물 → 신청 → 분실 신고. 잠그기 전에 신청 엔티티를 읽어 두지 않는다 (영속성 컨텍스트의 옛 값이 나온다).
 6. **습득물은 소프트 삭제.** 조회할 때 항상 `deletedAt is null` 조건을 넣는다 (`findActiveById` 참고).
 7. **알림은 상태 변경과 같은 `@Transactional` 안에서 저장한다.**
 8. **테이블을 바꾸면 세 곳을 같이 고친다:** `db/schema.sql`, 엔티티, `docs/ERD.md`. 서버는 `ddl-auto: validate`라 엔티티와 테이블이 다르면 뜨지 않는다.

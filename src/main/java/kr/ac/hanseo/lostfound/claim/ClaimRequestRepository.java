@@ -5,9 +5,12 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import jakarta.persistence.LockModeType;
 
 public interface ClaimRequestRepository extends JpaRepository<ClaimRequest, Long> {
 
@@ -29,10 +32,6 @@ public interface ClaimRequestRepository extends JpaRepository<ClaimRequest, Long
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update ClaimRequest c set c.lostItem = null where c.lostItem.id = :lostItemId")
     int unlinkLostItem(@Param("lostItemId") Long lostItemId);
-
-    /** 이 습득물에 남은 신청 중 지정한 상태가 있는지 (취소·거절 후 STORED로 되돌릴지 판단) */
-    @Query("select count(c) > 0 from ClaimRequest c where c.foundItem.id = :foundItemId and c.status = :status")
-    boolean existsByFoundItemAndStatus(@Param("foundItemId") Long foundItemId, @Param("status") ClaimStatus status);
 
     /** 내 수령 신청 전체, 최신순 (습득물 함께 읽음) */
     @Query("""
@@ -82,12 +81,16 @@ public interface ClaimRequestRepository extends JpaRepository<ClaimRequest, Long
             where c.foundItem.id in :foundItemIds order by c.requestedAt asc, c.id asc""")
     List<ClaimRequest> findAllForAdmin(@Param("foundItemIds") Collection<Long> foundItemIds);
 
-    /** 주인 확정 시 함께 거절할, 이 습득물의 나머지 PENDING 신청 */
-    @Query("""
-            select c from ClaimRequest c join fetch c.student
-            where c.foundItem.id = :foundItemId and c.id <> :exceptClaimId
-              and c.status = kr.ac.hanseo.lostfound.claim.ClaimStatus.PENDING
-            order by c.id asc""")
-    List<ClaimRequest> findOtherPending(@Param("foundItemId") Long foundItemId,
-            @Param("exceptClaimId") Long exceptClaimId);
+    /**
+     * 이 습득물의 신청 전부를 잠그며 읽는다 (SELECT … FOR UPDATE, 신청 ID 순).
+     * 반드시 습득물 행을 잠근 뒤 부른다 (잠금 순서: 습득물 → 신청).
+     *
+     * <p>MySQL REPEATABLE READ에서 일반 SELECT는 트랜잭션의 첫 조회 시점 스냅숏을 본다. 습득물 잠금을 기다리는 동안
+     * 다른 트랜잭션이 커밋한 변경(확정·취소·거절·새 신청)은 일반 SELECT로는 보이지 않으므로, 상태를 보고 판단하는
+     * 확정·거절·취소·신청은 이 잠금 읽기(최신 커밋 값)로만 신청을 읽는다 (I10).
+     * 이 쿼리 전에 같은 트랜잭션에서 신청 엔티티를 읽어 두면 영속성 컨텍스트의 옛 값이 나오므로 미리 읽지 않는다.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from ClaimRequest c where c.foundItem.id = :foundItemId order by c.id asc")
+    List<ClaimRequest> lockAllOfFoundItem(@Param("foundItemId") Long foundItemId);
 }
