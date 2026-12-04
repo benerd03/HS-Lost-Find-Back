@@ -1,5 +1,7 @@
 package kr.ac.hanseo.lostfound.claim;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,8 +22,9 @@ import kr.ac.hanseo.lostfound.user.StudentRepository;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 수령 신청 생성·취소 (FR-05). 둘 다 습득물 행을 먼저 잠그고, 잠근 뒤 다시 읽은 상태로 판단한다.
- * 그래서 관리자 확정과 동시에 들어와도 순서대로 처리된다 (명세 "동시성").
+ * 수령 신청 생성·취소 (FR-05). 관리자 확정·거절과 같은 순서로 잠근다: 습득물 행 → 그 습득물의 신청 전부.
+ * 판단은 잠금 읽기(최신 커밋 값)로만 한다. 일반 조회는 MySQL REPEATABLE READ에서 잠금을 기다리기 전 스냅숏을
+ * 보여 주므로, 먼저 커밋된 확정·거절·취소를 놓친다 (I10). 그래서 동시에 들어와도 한 작업씩 차례로 처리된다.
  */
 @Service
 @RequiredArgsConstructor
@@ -49,7 +52,8 @@ public class ClaimService {
         if (item.isFoundBy(user.loginId())) {
             throw new BusinessException(ErrorCode.CLAIM_OWN_ITEM);
         }
-        if (claimRequestRepository.findMine(foundItemId, user.loginId()).isPresent()) {
+        List<ClaimRequest> claims = claimRequestRepository.lockAllOfFoundItem(foundItemId);
+        if (claims.stream().anyMatch(c -> c.isRequestedBy(user.loginId()))) {
             throw new BusinessException(ErrorCode.CLAIM_DUPLICATE);
         }
         if (item.getStatus() != FoundItemStatus.STORED && item.getStatus() != FoundItemStatus.CLAIM_REQUESTED) {
@@ -70,12 +74,14 @@ public class ClaimService {
     /** 신청자 본인, PENDING일 때만. 남은 PENDING이 없으면 습득물은 STORED로 돌아간다 */
     @Transactional
     public ClaimResult cancel(Long claimId, SessionUser user) {
+        // 신청 엔티티를 미리 읽으면 잠근 뒤에도 옛 값이 나오므로 습득물 ID만 얻는다
         Long foundItemId = claimRequestRepository.findFoundItemIdOf(claimId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-        // 잠금 순서: 습득물 행 → 신청 다시 읽기 (확정·거절과 같은 순서)
+        // 잠금 순서: 습득물 행 → 그 습득물의 신청 전부 (확정·거절과 같은 순서)
         FoundItem item = foundItemRepository.findByIdForUpdate(foundItemId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-        ClaimRequest claim = claimRequestRepository.findById(claimId)
+        List<ClaimRequest> claims = claimRequestRepository.lockAllOfFoundItem(foundItemId);
+        ClaimRequest claim = claims.stream().filter(c -> c.getId().equals(claimId)).findFirst()
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
         if (!claim.isRequestedBy(user.loginId())) {
             throw new BusinessException(ErrorCode.FORBIDDEN);
@@ -84,9 +90,8 @@ public class ClaimService {
             throw new BusinessException(ErrorCode.CLAIM_NOT_PENDING);
         }
         claim.cancel(timeProvider.now());
-        claimRequestRepository.flush();
         if (item.getStatus() == FoundItemStatus.CLAIM_REQUESTED
-                && !claimRequestRepository.existsByFoundItemAndStatus(item.getId(), ClaimStatus.PENDING)) {
+                && claims.stream().noneMatch(c -> c.getStatus() == ClaimStatus.PENDING)) {
             item.changeStatus(FoundItemStatus.STORED);
         }
         return new ClaimResult(claim.getId(), claim.getStatus());
