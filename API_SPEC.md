@@ -1,4 +1,4 @@
-# 분실·습득물 시스템 API 명세서 v1.9
+# 분실·습득물 시스템 API 명세서 v1.10
 
 Nov 22, 2026 · @하은
 
@@ -8,6 +8,7 @@ Nov 22, 2026 · @하은
 
 | 버전 | 날짜 | 내용 |
 | --- | --- | --- |
+| v1.10 | 2026-12-04 | I10 동시성 수정. 확정·거절·취소·신청은 습득물 행을 잠근 뒤 그 습득물의 신청도 `SELECT … FOR UPDATE`로 읽어 판단한다 (MySQL REPEATABLE READ의 옛 스냅숏 문제). 요청·응답·에러 코드는 그대로 |
 | v1.9 | 2026-12-02 | 시연용 `POST /api/admin/demo/reset` 추가 (시연 모드에서만, 운영용) |
 | v1.8 | 2026-11-25 | 보행 그래프 구현: 그래프 데이터가 있으면 `method: WALK_GRAPH`와 도보 시간, 없으면 `STRAIGHT_LINE`. `unreachableNodes`는 출입구가 있는 건물 중 하나라도 닿지 못하는 노드. CSV 오류 메시지는 `파일명 N행: 이유` |
 | v1.7 | 2026-11-25 | 알림 구현하며 빈칸 채움: 읽지 않은 수 `{ unreadCount }`, 읽음 처리 응답은 목록 항목 1개, 모두 읽음 `{ updatedCount }`, 이동할 곳이 없으면 `link: null`, 알림은 학생 전용 |
@@ -590,9 +591,9 @@ Nov 22, 2026 · @하은
 
 하나의 트랜잭션에서 순서대로 처리하고, 하나라도 실패하면 전부 롤백한다.
 
-1. 습득물 행을 `SELECT … FOR UPDATE`로 잠근다.
+1. 습득물 행을 `SELECT … FOR UPDATE`로 잠그고, 이어서 그 습득물의 신청 전부를 `SELECT … FOR UPDATE`로 읽는다 (최신 커밋 값).
 2. 습득물이 AWAITING\_PICKUP·CLAIMED이거나 이미 APPROVED 신청이 있으면 409 `OWNER_ALREADY_CONFIRMED`. (취소로 STORED가 된 경우는 3에서 `CLAIM_NOT_PENDING`)
-3. 선택한 신청을 다시 읽어 PENDING이 아니면 409 `CLAIM_NOT_PENDING`.
+3. 선택한 신청이 PENDING이 아니면 409 `CLAIM_NOT_PENDING`.
 4. 선택한 신청 APPROVED, 나머지 PENDING 신청 REJECTED (processedAt·처리 관리자 기록, 자동 거절 사유는 "다른 신청자가 주인으로 확정됨").
 5. 습득물 AWAITING\_PICKUP.
 6. 전달 건 WAITING 생성.
@@ -601,7 +602,7 @@ Nov 22, 2026 · @하은
 
 **거절:** 요청 `{ "reason": "증빙이 물품 특징과 다름" }`(선택, 255자 이내, 본문 자체를 생략해도 됨). 사유는 DB에 남지만 학생 응답에는 보내지 않는다. 응답 `{ "claimId": 32, "claimStatus": "REJECTED", "itemStatus": "CLAIM_REQUESTED" }`. 마지막 PENDING 신청을 거절하면 `itemStatus`는 STORED. 같은 잠금 순서를 따르고 CLAIM\_REJECTED 알림을 만든다.
 
-**동시성:** 습득물 상태를 바꾸거나 상태를 보고 판단하는 요청은 모두 같은 습득물 행을 `SELECT … FOR UPDATE`로 먼저 잠근 뒤 처리한다. 대상은 수령 신청 생성(STORED→CLAIM\_REQUESTED 전환 포함), 신청 취소, 주인 확정, 거절, 습득물 수정·삭제다. 잠금을 얻은 뒤 상태를 다시 읽어 판단하므로, 확정 직후 들어온 신청은 `CLAIM_CLOSED`, 신청 직후 들어온 수정·삭제는 `ITEM_LOCKED`를 받는다. 두 관리자가 동시에 확정하거나, 취소와 확정이 겹치면 먼저 잠금을 얻은 쪽이 처리되고 다른 쪽은 409(`OWNER_ALREADY_CONFIRMED` 또는 `CLAIM_NOT_PENDING`)를 받는다. 화면은 409를 받으면 목록을 다시 조회한다.
+**동시성:** 습득물 상태를 바꾸거나 상태를 보고 판단하는 요청은 모두 같은 습득물 행을 `SELECT … FOR UPDATE`로 먼저 잠근 뒤 처리한다. 대상은 수령 신청 생성(STORED→CLAIM\_REQUESTED 전환 포함), 신청 취소, 주인 확정, 거절, 습득물 수정·삭제다. 잠금을 얻은 뒤에는 그 습득물의 신청도 `SELECT … FOR UPDATE`로 읽어 최신 상태로 판단한다 (일반 조회는 MySQL REPEATABLE READ에서 잠금을 기다리기 전의 스냅숏을 보여 줄 수 있다). 잠금 순서는 항상 습득물 → 신청이다. 그래서 확정 직후 들어온 신청은 `CLAIM_CLOSED`, 신청 직후 들어온 수정·삭제는 `ITEM_LOCKED`를 받는다. 두 관리자가 동시에 확정하거나, 취소와 확정이 겹치면 먼저 잠금을 얻은 쪽이 처리되고 다른 쪽은 409(`OWNER_ALREADY_CONFIRMED` 또는 `CLAIM_NOT_PENDING`)를 받는다. 화면은 409를 받으면 목록을 다시 조회한다.
 
 **A4 전달 목록 (`GET /api/admin/handovers`)**
 
