@@ -10,6 +10,7 @@
 | [docs/DATA_GUIDE.md](docs/DATA_GUIDE.md) | 건물·보행 그래프 데이터 수집 방법 |
 | [docs/SETUP_CHECK.md](docs/SETUP_CHECK.md) | 실행이 안 될 때 터미널로 JDK·Gradle·라이브러리·DB 점검 |
 | [docs/DEMO_SCENARIO.md](docs/DEMO_SCENARIO.md) | 시연 대본 (성공 조건 8개 순서, 계정, 샘플 데이터, 리셋) |
+| [docs/INDEX_EXPLAIN.md](docs/INDEX_EXPLAIN.md) | 인덱스 적용 전/후 EXPLAIN 비교 결과와 재현 SQL (`db/explain/`) |
 | 기획 확정안 PDF | 요구사항(FR-01~07), 최종 시연 성공 조건 |
 
 ## 기술 스택
@@ -143,7 +144,7 @@ AI로 코드를 만들 때도 이 규칙을 같이 알려 준다.
    - 잠금 순서는 항상 습득물 → 신청 → 분실 신고. 잠그기 전에 신청 엔티티를 읽어 두지 않는다 (영속성 컨텍스트의 옛 값이 나온다).
 6. **습득물은 소프트 삭제.** 조회할 때 항상 `deletedAt is null` 조건을 넣는다 (`findActiveById` 참고).
 7. **알림은 상태 변경과 같은 `@Transactional` 안에서 저장한다.**
-8. **테이블을 바꾸면 세 곳을 같이 고친다:** `db/schema.sql`, 엔티티, `docs/ERD.md`. 서버는 `ddl-auto: validate`라 엔티티와 테이블이 다르면 뜨지 않는다.
+8. **테이블을 바꾸면 세 곳을 같이 고친다:** `db/schema.sql`, 엔티티, `docs/ERD.md`. (`db/explain/01_bulk_data.sql`의 테이블 정의도 schema.sql 복사본이라 같이 맞춘다.) 서버는 `ddl-auto: validate`라 엔티티와 테이블이 다르면 뜨지 않는다.
 9. 명세에 있는 응답 필드는 값이 없어도 `null`로 보낸다 (필드를 빼지 않는다). DTO는 `record`로 만들면 된다.
 
 ## 프론트 연결
