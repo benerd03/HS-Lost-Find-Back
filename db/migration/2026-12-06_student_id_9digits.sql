@@ -20,10 +20,18 @@
 
 USE lostfound;
 SET NAMES utf8mb4;
+-- Workbench 기본 설정(Safe Updates)은 키 조건 없는 UPDATE를 막는다 (Error 1175)
+SET SQL_SAFE_UPDATES = 0;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
-ALTER TABLE student DROP CHECK chk_student_id;
+-- 중간에 멈춘 뒤 다시 실행해도 되도록, CHECK가 있을 때만 지운다
+SET @drop_check = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE student DROP CHECK chk_student_id', 'DO 0')
+                     FROM information_schema.check_constraints
+                    WHERE constraint_schema = DATABASE() AND constraint_name = 'chk_student_id');
+PREPARE drop_check FROM @drop_check;
+EXECUTE drop_check;
+DEALLOCATE PREPARE drop_check;
 
 ALTER TABLE student        MODIFY student_id VARCHAR(9) NOT NULL;
 ALTER TABLE lost_item      MODIFY student_id VARCHAR(9) NOT NULL;
@@ -48,6 +56,7 @@ UPDATE notification  SET student_id = CONCAT(LEFT(student_id, 4), '0', SUBSTRING
 ALTER TABLE student ADD CONSTRAINT chk_student_id CHECK (student_id REGEXP '^[0-9]{9}$');
 
 SET FOREIGN_KEY_CHECKS = 1;
+SET SQL_SAFE_UPDATES = 1;
 
 -- 확인: 모두 0이어야 한다
 SELECT 'student 9자리 아님' AS `검사`, COUNT(*) AS `건수` FROM student WHERE student_id NOT REGEXP '^[0-9]{9}$'
