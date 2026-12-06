@@ -55,9 +55,9 @@ class DemoScenarioTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.foundItems").value(14))
                 .andExpect(jsonPath("$.data.claims").value(2));
-        studentA = login("STUDENT", "20210001", "test1234");
-        studentB = login("STUDENT", "20210002", "test1234");
-        finder = login("STUDENT", "20219001", "test1234");
+        studentA = login("STUDENT", "202100001", "test1234");
+        studentB = login("STUDENT", "202100002", "test1234");
+        finder = login("STUDENT", "202109001", "test1234");
     }
 
     @Test

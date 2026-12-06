@@ -29,14 +29,14 @@ DROP TABLE IF EXISTS student;
 -- 사용자
 -- ---------------------------------------------------------------
 CREATE TABLE student (
-    student_id     VARCHAR(8)   NOT NULL,
+    student_id     VARCHAR(9)   NOT NULL,
     password_hash  VARCHAR(60)  NOT NULL,                -- BCrypt
     name           VARCHAR(30)  NOT NULL,
     department     VARCHAR(50)  NOT NULL,
     phone          VARCHAR(13)  NOT NULL,
     created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (student_id),
-    CONSTRAINT chk_student_id    CHECK (student_id REGEXP '^[0-9]{8}$'),
+    CONSTRAINT chk_student_id    CHECK (student_id REGEXP '^[0-9]{9}$'),
     CONSTRAINT chk_student_phone CHECK (phone REGEXP '^010-[0-9]{4}-[0-9]{4}$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -80,7 +80,7 @@ CREATE TABLE building (
 -- ---------------------------------------------------------------
 CREATE TABLE lost_item (
     lost_item_id      BIGINT         NOT NULL AUTO_INCREMENT,
-    student_id        VARCHAR(8)     NOT NULL,
+    student_id        VARCHAR(9)     NOT NULL,
     category_id       BIGINT         NOT NULL,
     item_name         VARCHAR(100)   NOT NULL,
     lost_at           DATETIME       NOT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE lost_item (
 -- deleted_at: 소프트 삭제 (API 명세 v1.2). 삭제된 행은 모든 조회에서 제외.
 CREATE TABLE found_item (
     found_item_id      BIGINT         NOT NULL AUTO_INCREMENT,
-    student_id         VARCHAR(8)     NOT NULL,
+    student_id         VARCHAR(9)     NOT NULL,
     category_id        BIGINT         NOT NULL,
     item_name          VARCHAR(100)   NOT NULL,
     found_at           DATETIME       NOT NULL,
@@ -133,7 +133,7 @@ CREATE TABLE found_item (
 CREATE TABLE claim_request (
     claim_id            BIGINT         NOT NULL AUTO_INCREMENT,
     found_item_id       BIGINT         NOT NULL,
-    student_id          VARCHAR(8)     NOT NULL,          -- 신청자
+    student_id          VARCHAR(9)     NOT NULL,          -- 신청자
     lost_item_id        BIGINT         NULL,              -- 연결한 분실 신고 (선택)
     ownership_evidence  VARCHAR(1000)  NOT NULL,
     approval_status     VARCHAR(10)    NOT NULL DEFAULT 'PENDING',
@@ -191,7 +191,7 @@ CREATE TABLE handover (
 -- ---------------------------------------------------------------
 CREATE TABLE notification (
     notification_id  BIGINT        NOT NULL AUTO_INCREMENT,
-    student_id       VARCHAR(8)    NOT NULL,
+    student_id       VARCHAR(9)    NOT NULL,
     type             VARCHAR(30)   NOT NULL,
     message          VARCHAR(200)  NOT NULL,
     link_kind        VARCHAR(20)   NULL,
@@ -277,13 +277,13 @@ SELECT CONCAT('B', LPAD(n,2,'0')), CONCAT('건물', n), 36.69 + n*0.0001, 126.58
 INSERT INTO building (building_code, name, sort_order) VALUES ('ETC','기타',99);
 INSERT INTO student (student_id, password_hash, name, department, phone)
 WITH RECURSIVE s(n) AS (SELECT 0 UNION ALL SELECT n+1 FROM s WHERE n < 4999)
-SELECT LPAD(20200000 + n, 8, '0'), RPAD('$2a$10$x', 60, 'x'), CONCAT('학생', n), '테스트학과',
+SELECT LPAD(202000000 + n, 9, '0'), RPAD('$2a$10$x', 60, 'x'), CONCAT('학생', n), '테스트학과',
        CONCAT('010-', LPAD(n % 10000, 4, '0'), '-0000') FROM s;
 -- 습득물 200,000건: 최근 2년에 고르게. 오래된 물건일수록 수령완료
 INSERT INTO found_item (student_id, category_id, item_name, found_at, found_building_id, location_detail,
                         description, image_path, status, created_at, deleted_at)
 WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM s WHERE n < 200000)
-SELECT LPAD(20200000 + (n % 5000), 8, '0'),
+SELECT LPAD(202000000 + (n % 5000), 9, '0'),
        1 + (n * 7) % 5,
        ELT(1 + (n * 13) % 20, '에어팟 프로','갤럭시 버즈2','아이폰 15','갤럭시 S24','노트북 충전기','검정 반지갑','카드지갑',
            '학생증','에코백','백팩','장우산','검정 후드티','안경','텀블러','이어폰','보조배터리','USB','필통','시계','목도리'),
@@ -297,7 +297,7 @@ FROM (SELECT n, TIMESTAMP('2026-12-05 12:00:00') - INTERVAL (n * 317 % 1051200) 
              (n * 317 % 1051200) / 1440 AS age FROM s) x;
 -- 신청: 습득물마다 0~3건 (대기 중인 물건은 1건 이상)
 INSERT INTO claim_request (found_item_id, student_id, ownership_evidence, approval_status, requested_at)
-SELECT f.found_item_id, LPAD(20200000 + (f.found_item_id * 7 + k.k * 1013) % 5000, 8, '0'), '증빙',
+SELECT f.found_item_id, LPAD(202000000 + (f.found_item_id * 7 + k.k * 1013) % 5000, 9, '0'), '증빙',
        CASE f.status WHEN 'CLAIM_REQUESTED' THEN 'PENDING'
                      WHEN 'STORED' THEN IF(k.k = 1, 'CANCELLED', 'REJECTED')
                      WHEN 'AWAITING_PICKUP' THEN IF(k.k = 1, 'APPROVED', 'REJECTED')

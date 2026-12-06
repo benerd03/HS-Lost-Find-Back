@@ -35,7 +35,7 @@ erDiagram
     BUILDING ||--o{ WALK_TIME : "도착 건물"
 
     STUDENT {
-        varchar student_id PK "학번 8자리"
+        varchar student_id PK "학번 9자리"
         varchar password_hash "BCrypt"
         varchar name
         varchar department

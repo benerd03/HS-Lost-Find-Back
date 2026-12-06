@@ -76,9 +76,9 @@ public class SeedDataRunner implements ApplicationRunner {
         }
         if (studentRepository.count() == 0) {
             String hash = passwordEncoder.encode(TEST_PASSWORD);
-            studentRepository.save(new Student("20210001", hash, "테스트학생A", "무인항공기학과", "010-1111-0001"));
-            studentRepository.save(new Student("20210002", hash, "테스트학생B", "컴퓨터공학과", "010-1111-0002"));
-            log.info("[seed] 테스트 학생 20210001, 20210002");
+            studentRepository.save(new Student("202100001", hash, "테스트학생A", "무인항공기학과", "010-1111-0001"));
+            studentRepository.save(new Student("202100002", hash, "테스트학생B", "컴퓨터공학과", "010-1111-0002"));
+            log.info("[seed] 테스트 학생 202100001, 202100002");
         }
         syncBuildings();
     }

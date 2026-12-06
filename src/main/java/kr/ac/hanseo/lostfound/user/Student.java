@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 public class Student {
 
     @Id
-    @Column(name = "student_id", length = 8)
+    @Column(name = "student_id", length = 9)
     private String studentId;
 
     @Column(name = "password_hash", nullable = false, length = 60)

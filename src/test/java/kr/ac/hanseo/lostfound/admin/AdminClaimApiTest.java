@@ -421,7 +421,7 @@ class AdminClaimApiTest {
     }
 
     private static String newId() {
-        return String.valueOf(50000000 + SEQ.incrementAndGet());
+        return String.valueOf(500000000 + SEQ.incrementAndGet());
     }
 
     private MockHttpSession signupAndLogin(String id) throws Exception {

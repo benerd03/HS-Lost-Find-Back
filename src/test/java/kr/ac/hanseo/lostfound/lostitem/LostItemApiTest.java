@@ -40,7 +40,7 @@ import kr.ac.hanseo.lostfound.user.StudentRepository;
 
 /**
  * 분실 신고·매칭. 매칭은 DB 전체 습득물을 보기 때문에, 테스트마다 서로 겹치지 않는 날짜(10일 간격)를 쓴다.
- * A = 20210001(분실자), B = 20210002(습득자)
+ * A = 202100001(분실자), B = 202100002(습득자)
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -71,8 +71,8 @@ class LostItemApiTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        studentA = login("STUDENT", "20210001", SeedDataRunner.TEST_PASSWORD);
-        studentB = login("STUDENT", "20210002", SeedDataRunner.TEST_PASSWORD);
+        studentA = login("STUDENT", "202100001", SeedDataRunner.TEST_PASSWORD);
+        studentB = login("STUDENT", "202100002", SeedDataRunner.TEST_PASSWORD);
         var categories = categoryRepository.findAllByOrderBySortOrderAscIdAsc();
         electronics = categories.get(0).getId();
         wallet = categories.get(1).getId();
@@ -157,7 +157,7 @@ class LostItemApiTest {
         found("에어팟", electronics, inmun, base.minusDays(3).minusMinutes(1), null);
         found("에어팟", electronics, inmun, base.plusDays(3).plusMinutes(1), null);
         long edge = found("에어팟", electronics, inmun, base.plusDays(3), null);
-        foundBy("20210001", "에어팟", electronics, inmun, base, null);
+        foundBy("202100001", "에어팟", electronics, inmun, base, null);
 
         JsonNode matches = createLost("에어팟", electronics, inmun, base, studentA).get("matches");
 
@@ -212,7 +212,7 @@ class LostItemApiTest {
     @Test
     void 이미_신청한_후보는_목록에_남고_already_requested로_보인다() throws Exception {
         long airpods = found("에어팟", electronics, inmun, base, null);
-        addClaim(airpods, "20210001", null);
+        addClaim(airpods, "202100001", null);
 
         JsonNode match = createLost("에어팟", electronics, inmun, base, studentA).at("/matches/0");
 
@@ -325,7 +325,7 @@ class LostItemApiTest {
     void 진행_중인_신청이_연결되어_있으면_삭제할_수_없다() throws Exception {
         long id = createLost("에어팟", electronics, inmun, base, studentA).get("lostItemId").asLong();
         long foundId = found("에어팟", electronics, inmun, base, null);
-        addClaim(foundId, "20210001", id);
+        addClaim(foundId, "202100001", id);
 
         mvc.perform(delete("/api/lost-items/{id}", id).session(studentA))
                 .andExpect(status().isConflict())
@@ -336,7 +336,7 @@ class LostItemApiTest {
     void 취소된_신청만_연결되어_있으면_연결을_끊고_삭제한다() throws Exception {
         long id = createLost("에어팟", electronics, inmun, base, studentA).get("lostItemId").asLong();
         long foundId = found("에어팟", electronics, inmun, base, null);
-        long claimId = addClaim(foundId, "20210001", id);
+        long claimId = addClaim(foundId, "202100001", id);
         tx.executeWithoutResult(s -> claimRequestRepository.findById(claimId).orElseThrow().cancel(base));
 
         mvc.perform(delete("/api/lost-items/{id}", id).session(studentA))
@@ -377,7 +377,7 @@ class LostItemApiTest {
     // ---------- 도우미 ----------
 
     private long found(String name, long categoryId, long buildingId, LocalDateTime foundAt, String description) {
-        return foundBy("20210002", name, categoryId, buildingId, foundAt, description);
+        return foundBy("202100002", name, categoryId, buildingId, foundAt, description);
     }
 
     private long foundBy(String studentId, String name, long categoryId, long buildingId, LocalDateTime foundAt,
@@ -417,7 +417,7 @@ class LostItemApiTest {
     }
 
     private MockHttpSession signupAndLogin() throws Exception {
-        String id = String.valueOf(30000000 + SLOT.get());
+        String id = String.valueOf(300000000 + SLOT.get());
         mvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON).content("""
                 {"studentId":"%s","password":"pass1234","name":"새학생","department":"학과","phone":"010-2222-3333"}"""
                 .formatted(id))).andExpect(status().isCreated());

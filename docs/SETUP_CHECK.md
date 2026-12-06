@@ -16,6 +16,8 @@ IntelliJ에서 ▶가 안 눌리거나 Gradle 동기화가 실패할 때, 터미
 
 받은 코드에서 `db/schema.sql`이 바뀌었다면 서버가 `Schema-validation` 오류로 뜨지 않는다. 그때는 Workbench에서 `db/schema.sql`을 다시 실행한다(넣어 둔 데이터는 지워지고, 서버를 켜면 기본 데이터는 다시 들어간다).
 
+학번 9자리 변경(12/6)처럼 열 길이만 바뀐 경우는 서버가 그대로 떠서 알아채기 어렵다. 9자리 학번으로 가입할 때 500 오류나 `chk_student_id` 위반이 나오면 DB가 예전 것이다. `db/schema.sql`을 다시 실행하거나, 데이터를 남기려면 `db/migration/2026-12-06_student_id_9digits.sql`을 실행한다. 바꾼 뒤 기본 계정은 `202100001`, `202100002`다.
+
 cmd에서 `set JAVA_HOME=...`로 정한 값은 그 창을 닫으면 사라진다. 매번 입력하기 싫으면 IntelliJ로 실행하거나, 윈도우 "시스템 환경 변수 편집"에서 `JAVA_HOME`을 `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`으로 한 번 등록한다.
 
 ## 작업을 끝낼 때
