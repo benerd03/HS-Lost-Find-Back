@@ -147,22 +147,22 @@ Nov 22, 2026 · @하은
 **회원가입 요청**
 
 ```json
-{ "studentId": "20211234", "password": "pass1234!", "name": "김하은",
+{ "studentId": "202101234", "password": "pass1234!", "name": "김하은",
   "department": "무인항공기학과", "phone": "010-1234-5678" }
 ```
 
-응답 201: `{ "success": true, "data": { "studentId": "20211234" } }`. 예외는 `STUDENT_ID_DUPLICATE`, `VALIDATION_FAILED`.
+응답 201: `{ "success": true, "data": { "studentId": "202101234" } }`. 예외는 `STUDENT_ID_DUPLICATE`, `VALIDATION_FAILED`.
 
-입력 규칙: 학번은 숫자 8자리, 비밀번호는 8자 이상이며 영문과 숫자를 모두 포함, 전화번호는 `010-0000-0000` 형식. 모든 항목 필수. 가입 후 자동 로그인은 하지 않는다.
+입력 규칙: 학번은 숫자 9자리, 비밀번호는 8자 이상이며 영문과 숫자를 모두 포함, 전화번호는 `010-0000-0000` 형식. 모든 항목 필수. 가입 후 자동 로그인은 하지 않는다.
 
 **로그인 요청·응답**
 
 ```json
-{ "role": "STUDENT", "loginId": "20211234", "password": "pass1234!" }
+{ "role": "STUDENT", "loginId": "202101234", "password": "pass1234!" }
 ```
 
 ```json
-{ "success": true, "data": { "loginId": "20211234", "name": "김하은", "role": "STUDENT",
+{ "success": true, "data": { "loginId": "202101234", "name": "김하은", "role": "STUDENT",
   "department": "무인항공기학과" } }
 ```
 
@@ -568,7 +568,7 @@ Nov 22, 2026 · @하은
     "handoverId": null,
     "claims": [
       { "claimId": 31, "status": "PENDING", "requestedAt": "2026-11-21T15:00:00+09:00",
-        "student": { "studentId": "20211234", "name": "김하은", "phone": "010-1234-5678" },
+        "student": { "studentId": "202101234", "name": "김하은", "phone": "010-1234-5678" },
         "ownershipEvidence": "케이스 안쪽에 이니셜 HE",
         "lostItem": { "lostItemId": 7, "itemName": "에어팟", "lostAt": "2026-11-20T13:00:00+09:00",
                       "buildingName": "인문사회관" },

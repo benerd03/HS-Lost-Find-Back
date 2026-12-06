@@ -74,8 +74,8 @@ import kr.ac.hanseo.lostfound.common.seed.SeedDataRunner;
 class MySqlClaimRaceTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger();
-    /** 다시 돌려도 학번이 겹치지 않도록 실행마다 다른 시작값 (8자리) */
-    private static final int ID_BASE = 80000000 + new java.util.Random().nextInt(9_000_000);
+    /** 다시 돌려도 학번이 겹치지 않도록 실행마다 다른 시작값 (9자리) */
+    private static final int ID_BASE = 800000000 + new java.util.Random().nextInt(90_000_000);
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 1};
     private static final int STRESS_ROUNDS = Integer.parseInt(
             System.getenv().getOrDefault("MYSQL_TEST_ROUNDS", "30"));

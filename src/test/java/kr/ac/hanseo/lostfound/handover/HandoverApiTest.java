@@ -445,7 +445,7 @@ class HandoverApiTest {
     }
 
     private static String newId() {
-        return String.valueOf(60000000 + SEQ.incrementAndGet());
+        return String.valueOf(600000000 + SEQ.incrementAndGet());
     }
 
     private MockHttpSession signupAndLogin(String id) throws Exception {

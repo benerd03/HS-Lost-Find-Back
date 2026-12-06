@@ -17,14 +17,14 @@ EXPLAIN
 SELECT f.*, c.name, b.name
 FROM found_item f IGNORE INDEX (idx_found_category, idx_found_status, idx_found_found_at)
 JOIN category c ON c.category_id = f.category_id JOIN building b ON b.building_id = f.found_building_id
-WHERE f.deleted_at IS NULL AND f.status IN ('STORED', 'CLAIM_REQUESTED') AND f.student_id <> '20219999'
+WHERE f.deleted_at IS NULL AND f.status IN ('STORED', 'CLAIM_REQUESTED') AND f.student_id <> '202199999'
   AND f.found_at BETWEEN '2026-12-01 13:00:00' AND '2026-12-07 13:00:00';
 
 EXPLAIN
 SELECT f.*, c.name, b.name
 FROM found_item f
 JOIN category c ON c.category_id = f.category_id JOIN building b ON b.building_id = f.found_building_id
-WHERE f.deleted_at IS NULL AND f.status IN ('STORED', 'CLAIM_REQUESTED') AND f.student_id <> '20219999'
+WHERE f.deleted_at IS NULL AND f.status IN ('STORED', 'CLAIM_REQUESTED') AND f.student_id <> '202199999'
   AND f.found_at BETWEEN '2026-12-01 13:00:00' AND '2026-12-07 13:00:00';
 
 -- ---------------------------------------------------------------------

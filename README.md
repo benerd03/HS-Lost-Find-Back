@@ -7,6 +7,7 @@
 | [API_SPEC.md](API_SPEC.md) | API 명세 (프론트와의 약속) |
 | [docs/ERD.md](docs/ERD.md) | ERD, 테이블 설명, 장소 추천 계산 방식 |
 | [db/schema.sql](db/schema.sql) | MySQL DDL (12개 테이블) |
+| [db/migration/](db/migration) | 이미 쓰던 DB를 데이터 그대로 두고 바꾸는 SQL (예: 학번 8→9자리) |
 | [docs/DATA_GUIDE.md](docs/DATA_GUIDE.md) | 건물·보행 그래프 데이터 수집 방법 |
 | [docs/SETUP_CHECK.md](docs/SETUP_CHECK.md) | 실행이 안 될 때 터미널로 JDK·Gradle·라이브러리·DB 점검 |
 | [docs/DEMO_SCENARIO.md](docs/DEMO_SCENARIO.md) | 시연 대본 (성공 조건 8개 순서, 계정, 샘플 데이터, 리셋) |
@@ -37,6 +38,7 @@ git clone https://github.com/benerd03/HS-Lost-Find-Back.git
 5. 왼쪽 **Navigator → SCHEMAS** 옆 새로고침(↻)을 누르면 `lostfound` 아래 Tables에 12개가 보인다.
 
 > `schema.sql`을 다시 실행하면 테이블을 지우고 새로 만들기 때문에 넣어 둔 데이터가 모두 사라진다.
+> 데이터를 남기고 싶으면 `db/migration/`의 SQL을 날짜 순서대로 실행한다. 학번 9자리 변경(12/6)은 `2026-12-06_student_id_9digits.sql`이고, 기존 8자리 학번은 연도 뒤에 0을 넣어 바꾼다 (`20210001` → `202100001`).
 
 ### 2. DB 비밀번호 넣기
 
@@ -62,7 +64,7 @@ DB가 비어 있을 때만 넣는다. 습득물이 하나도 없으면 시연용
 | --- | --- |
 | 카테고리 | 전자기기, 지갑·카드, 가방, 의류·잡화, 기타 물품 |
 | 관리자 | `admin` / `admin1234` (시연 전에 바꿀 것) |
-| 테스트 학생 | `20210001`, `20210002` / `test1234` |
+| 테스트 학생 | `202100001`, `202100002` / `test1234` |
 | 건물 | `data/buildings.csv` 17개 (H01~H16 + 기타). 실측 좌표 15개, 산학협력관 1개 미확인(추천 후보에서 빠짐) |
 
 건물은 켤 때마다 `data/buildings.csv`와 맞춘다(같은 코드는 이름·좌표 갱신, 새 코드는 추가). 실측 좌표가 나오면 CSV만 고치고 서버를 다시 켜면 된다.

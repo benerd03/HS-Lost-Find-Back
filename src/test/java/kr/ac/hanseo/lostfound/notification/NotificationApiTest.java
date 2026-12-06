@@ -196,7 +196,7 @@ class NotificationApiTest {
     }
 
     private static String newId() {
-        return String.valueOf(70000000 + SEQ.incrementAndGet());
+        return String.valueOf(700000000 + SEQ.incrementAndGet());
     }
 
     private MockHttpSession signupAndLogin(String id) throws Exception {

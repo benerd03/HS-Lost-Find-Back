@@ -68,8 +68,8 @@ class FoundItemApiTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        studentA = login("STUDENT", "20210001", SeedDataRunner.TEST_PASSWORD);
-        studentB = login("STUDENT", "20210002", SeedDataRunner.TEST_PASSWORD);
+        studentA = login("STUDENT", "202100001", SeedDataRunner.TEST_PASSWORD);
+        studentB = login("STUDENT", "202100002", SeedDataRunner.TEST_PASSWORD);
         electronics = categoryRepository.findAllByOrderBySortOrderAscIdAsc().get(0).getId();
         wallet = categoryRepository.findAllByOrderBySortOrderAscIdAsc().get(1).getId();
         inmun = buildingRepository.findByCode("H11").orElseThrow().getId();
@@ -284,7 +284,7 @@ class FoundItemApiTest {
     @Test
     void 상세는_내_신청_상태를_먼저_보여준다() throws Exception {
         long id = create(studentA, "노트북", electronics, inmun, "2026-11-20T10:00:00");
-        addClaim(id, "20210002");
+        addClaim(id, "202100002");
         setStatus(id, FoundItemStatus.CLAIM_REQUESTED);
 
         mvc.perform(get("/api/found-items/{id}", id).session(studentB))
@@ -357,7 +357,7 @@ class FoundItemApiTest {
     @Test
     void 수령_신청이_들어온_습득물은_ITEM_LOCKED() throws Exception {
         long id = create(studentA, "노트북", electronics, inmun, "2026-11-20T10:00:00");
-        addClaim(id, "20210002");
+        addClaim(id, "202100002");
         setStatus(id, FoundItemStatus.CLAIM_REQUESTED);
 
         mvc.perform(updateRequest(id, "노트북", electronics, inmun, "2026-11-20T10:00:00", null).session(studentA))
@@ -390,7 +390,7 @@ class FoundItemApiTest {
     @Test
     void 거절된_신청이_남아있어도_삭제된다() throws Exception {
         long id = create(studentA, "노트북", electronics, inmun, "2026-11-20T10:00:00");
-        long claimId = addClaim(id, "20210002");
+        long claimId = addClaim(id, "202100002");
         tx.executeWithoutResult(s -> claimRequestRepository.findById(claimId).orElseThrow()
                 .reject(null, "증빙 불일치", LocalDateTime.now()));
 

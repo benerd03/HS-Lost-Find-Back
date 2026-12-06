@@ -110,8 +110,8 @@ class PathGraphApiTest {
     /** 차별화 기능 시연: 직선거리 정가운데가 아니라, 언덕을 고려해 더 공평한 건물을 고른다 */
     @Test
     void 아래와_위에서_만나면_직선거리는_가운데관_도보시간은_낮은관() throws Exception {
-        MockHttpSession finder = signupAndLogin("81000001");
-        MockHttpSession owner = signupAndLogin("81000002");
+        MockHttpSession finder = signupAndLogin("810000001");
+        MockHttpSession owner = signupAndLogin("810000002");
         long handoverId = openHandover(finder, owner);
         long bottom = buildingRepository.findByCode("BS").orElseThrow().getId();
         long top = buildingRepository.findByCode("BN").orElseThrow().getId();
@@ -135,8 +135,8 @@ class PathGraphApiTest {
 
     @Test
     void GPS_위치는_가장_가까운_노드로_맞추고_그_거리만큼_시간을_더한다() throws Exception {
-        MockHttpSession finder = signupAndLogin("81000003");
-        MockHttpSession owner = signupAndLogin("81000004");
+        MockHttpSession finder = signupAndLogin("810000003");
+        MockHttpSession owner = signupAndLogin("810000004");
         long handoverId = openHandover(finder, owner);
 
         // 둘 다 가운데관 동쪽 노드(J-01) 근처 → 같은 노드에 맞춰진다. 가장 가까운 건물은 가운데관(100m)
@@ -150,8 +150,8 @@ class PathGraphApiTest {
 
     @Test
     void 두_사람이_같은_건물에서_누르면_그_건물에서_0초() throws Exception {
-        MockHttpSession finder = signupAndLogin("81000005");
-        MockHttpSession owner = signupAndLogin("81000006");
+        MockHttpSession finder = signupAndLogin("810000005");
+        MockHttpSession owner = signupAndLogin("810000006");
         long handoverId = openHandover(finder, owner);
         long middle = buildingRepository.findByCode("BM").orElseThrow().getId();
 
@@ -224,7 +224,7 @@ class PathGraphApiTest {
         mvc.perform(get("/api/admin/path-graph/route").param("fromNode", "J-ISO").param("toBuilding", "BS")
                         .session(admin()))
                 .andExpect(status().isNotFound());
-        mvc.perform(get("/api/admin/path-graph").session(signupAndLogin("81000009")))
+        mvc.perform(get("/api/admin/path-graph").session(signupAndLogin("810000009")))
                 .andExpect(status().isForbidden());
     }
 

@@ -359,7 +359,7 @@ class ClaimAndMyPageApiTest {
     }
 
     private static String newStudentId() {
-        return String.valueOf(40000000 + SEQ.incrementAndGet());
+        return String.valueOf(400000000 + SEQ.incrementAndGet());
     }
 
     private MockHttpSession signupAndLogin(String id) throws Exception {

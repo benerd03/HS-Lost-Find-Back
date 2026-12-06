@@ -27,14 +27,14 @@ DROP TABLE IF EXISTS student;
 -- 사용자
 -- ---------------------------------------------------------------
 CREATE TABLE student (
-    student_id     VARCHAR(8)   NOT NULL,
+    student_id     VARCHAR(9)   NOT NULL,
     password_hash  VARCHAR(60)  NOT NULL,                -- BCrypt
     name           VARCHAR(30)  NOT NULL,
     department     VARCHAR(50)  NOT NULL,
     phone          VARCHAR(13)  NOT NULL,
     created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (student_id),
-    CONSTRAINT chk_student_id    CHECK (student_id REGEXP '^[0-9]{8}$'),
+    CONSTRAINT chk_student_id    CHECK (student_id REGEXP '^[0-9]{9}$'),
     CONSTRAINT chk_student_phone CHECK (phone REGEXP '^010-[0-9]{4}-[0-9]{4}$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -78,7 +78,7 @@ CREATE TABLE building (
 -- ---------------------------------------------------------------
 CREATE TABLE lost_item (
     lost_item_id      BIGINT         NOT NULL AUTO_INCREMENT,
-    student_id        VARCHAR(8)     NOT NULL,
+    student_id        VARCHAR(9)     NOT NULL,
     category_id       BIGINT         NOT NULL,
     item_name         VARCHAR(100)   NOT NULL,
     lost_at           DATETIME       NOT NULL,
@@ -100,7 +100,7 @@ CREATE TABLE lost_item (
 -- deleted_at: 소프트 삭제 (API 명세 v1.2). 삭제된 행은 모든 조회에서 제외.
 CREATE TABLE found_item (
     found_item_id      BIGINT         NOT NULL AUTO_INCREMENT,
-    student_id         VARCHAR(8)     NOT NULL,
+    student_id         VARCHAR(9)     NOT NULL,
     category_id        BIGINT         NOT NULL,
     item_name          VARCHAR(100)   NOT NULL,
     found_at           DATETIME       NOT NULL,
@@ -131,7 +131,7 @@ CREATE TABLE found_item (
 CREATE TABLE claim_request (
     claim_id            BIGINT         NOT NULL AUTO_INCREMENT,
     found_item_id       BIGINT         NOT NULL,
-    student_id          VARCHAR(8)     NOT NULL,          -- 신청자
+    student_id          VARCHAR(9)     NOT NULL,          -- 신청자
     lost_item_id        BIGINT         NULL,              -- 연결한 분실 신고 (선택)
     ownership_evidence  VARCHAR(1000)  NOT NULL,
     approval_status     VARCHAR(10)    NOT NULL DEFAULT 'PENDING',
@@ -189,7 +189,7 @@ CREATE TABLE handover (
 -- ---------------------------------------------------------------
 CREATE TABLE notification (
     notification_id  BIGINT        NOT NULL AUTO_INCREMENT,
-    student_id       VARCHAR(8)    NOT NULL,
+    student_id       VARCHAR(9)    NOT NULL,
     type             VARCHAR(30)   NOT NULL,
     message          VARCHAR(200)  NOT NULL,
     link_kind        VARCHAR(20)   NULL,

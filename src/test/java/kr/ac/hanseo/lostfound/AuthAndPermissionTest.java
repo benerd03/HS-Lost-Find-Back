@@ -28,17 +28,17 @@ class AuthAndPermissionTest {
     @Test
     void 회원가입_후_로그인하면_내정보를_볼수있다() throws Exception {
         mvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON).content("""
-                { "studentId": "20229999", "password": "pass1234!", "name": "김하은",
+                { "studentId": "202209999", "password": "pass1234!", "name": "김하은",
                   "department": "무인항공기학과", "phone": "010-1234-5678" }"""))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.studentId").value("20229999"));
+                .andExpect(jsonPath("$.data.studentId").value("202209999"));
 
-        MockHttpSession session = login("STUDENT", "20229999", "pass1234!");
+        MockHttpSession session = login("STUDENT", "202209999", "pass1234!");
 
         mvc.perform(get("/api/auth/me").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.loginId").value("20229999"))
+                .andExpect(jsonPath("$.data.loginId").value("202209999"))
                 .andExpect(jsonPath("$.data.role").value("STUDENT"))
                 .andExpect(jsonPath("$.data.department").value("무인항공기학과"));
     }
@@ -46,7 +46,7 @@ class AuthAndPermissionTest {
     @Test
     void 같은_학번으로_다시_가입하면_409() throws Exception {
         mvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON).content("""
-                { "studentId": "20210001", "password": "pass1234", "name": "중복",
+                { "studentId": "202100001", "password": "pass1234", "name": "중복",
                   "department": "학과", "phone": "010-0000-0000" }"""))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("STUDENT_ID_DUPLICATE"));
@@ -66,9 +66,21 @@ class AuthAndPermissionTest {
     }
 
     @Test
+    void 학번은_숫자_9자리만_받는다() throws Exception {
+        for (String id : new String[] {"20221234", "2022123456", "20221234a"}) {
+            mvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON).content("""
+                    { "studentId": "%s", "password": "pass1234", "name": "자릿수",
+                      "department": "학과", "phone": "010-2222-3333" }""".formatted(id)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.message", containsString("studentId")));
+        }
+    }
+
+    @Test
     void 비밀번호가_틀리면_LOGIN_FAILED() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
-                { "role": "STUDENT", "loginId": "20210001", "password": "wrong1234" }"""))
+                { "role": "STUDENT", "loginId": "202100001", "password": "wrong1234" }"""))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("LOGIN_FAILED"));
     }
@@ -101,7 +113,7 @@ class AuthAndPermissionTest {
 
     @Test
     void 로그아웃하면_세션이_끊기고_쿠키를_지운다() throws Exception {
-        MockHttpSession session = login("STUDENT", "20210001", SeedDataRunner.TEST_PASSWORD);
+        MockHttpSession session = login("STUDENT", "202100001", SeedDataRunner.TEST_PASSWORD);
 
         mvc.perform(post("/api/auth/logout").session(session))
                 .andExpect(status().isOk())
@@ -116,7 +128,7 @@ class AuthAndPermissionTest {
     /** 최종 시연 성공 조건: 학생 계정으로 관리자 API를 호출하면 403 */
     @Test
     void 학생이_관리자_API를_호출하면_403() throws Exception {
-        MockHttpSession session = login("STUDENT", "20210001", SeedDataRunner.TEST_PASSWORD);
+        MockHttpSession session = login("STUDENT", "202100001", SeedDataRunner.TEST_PASSWORD);
 
         mvc.perform(get("/api/admin/summary").session(session))
                 .andExpect(status().isForbidden())
@@ -154,7 +166,7 @@ class AuthAndPermissionTest {
 
     @Test
     void 없는_경로는_404_NOT_FOUND() throws Exception {
-        MockHttpSession session = login("STUDENT", "20210001", SeedDataRunner.TEST_PASSWORD);
+        MockHttpSession session = login("STUDENT", "202100001", SeedDataRunner.TEST_PASSWORD);
         mvc.perform(get("/api/no-such-api").session(session))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
